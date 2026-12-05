@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALES DASHBOARD - 2026</title>
+    <!-- Tailwind CSS for responsive layout and executive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js & DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+        /* Custom Excel Slicer Button Styling */
+        .slicer-btn {
+            transition: all 0.15s ease-in-out;
+            user-select: none;
+        }
+        .slicer-btn.active {
+            background-color: #02779e;
+            color: #ffffff;
+            border-color: #026384;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(4, 90, 120, 0.2);
+        }
+        .slicer-btn.inactive {
+            background-color: #e6f2f7;
+            color: #045a78;
+            border-color: #b8dce8;
+            font-weight: 500;
+        }
+        .slicer-btn:hover {
+            filter: brightness(0.95);
+            transform: translateY(-1px);
+        }
+        /* Executive Card Shadows matching Excel 3D rounded containers */
+        .exec-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .kpi-icon-badge {
+            background: linear-gradient(135deg, #0284a8 0%, #045a78 100%);
+            box-shadow: 0 4px 10px rgba(4, 90, 120, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 lg:p-6">
+
+    <div class="max-w-[1440px] mx-auto space-y-5">
+
+        <!-- 1. TOP BANNER -->
+        <header class="exec-card px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 relative">
+            <div class="hidden sm:block sm:w-40"></div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#045a78] text-center">
+                SALES DASHBOARD - 2026
+            </h1>
+            <div class="sm:w-40 flex justify-end">
+                <button id="resetAllBtn" onclick="resetAllFilters()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#045a78] hover:bg-[#03465e] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Reset All Filters
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. TOP ROW: 4 KPI CARDS + REGION SLICER -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- KPI 1: Total Sales -->
+            <div class="exec-card p-3.5 flex items-center gap-3.5 lg:col-span-2.5 xl:col-span-2">
+                <div class="kpi-icon-badge w-14 h-16 rounded-2xl flex items-center justify-center text-white shrink-0">
+                    <span class="text-2xl font-bold">₹</span>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-[#045a78] uppercase tracking-wide">Total Sales</p>
+                    <p id="kpiTotalSales" class="text-base xl:text-lg font-extrabold text-[#045a78] mt-1 truncate">₹1,45,87,700.00</p>
+                </div>
+            </div>
+
+            <!-- KPI 2: Units Sold -->
+            <div class="exec-card p-3.5 flex items-center gap-3.5 lg:col-span-2.5 xl:col-span-2">
+                <div class="kpi-icon-badge w-14 h-16 rounded-2xl flex items-center justify-center text-white shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-[#045a78] uppercase tracking-wide">Units Sold</p>
+                    <p id="kpiUnitsSold" class="text-lg xl:text-xl font-extrabold text-[#045a78] mt-1 truncate">5,344</p>
+                </div>
+            </div>
+
+            <!-- KPI 3: Total Profit -->
+            <div class="exec-card p-3.5 flex items-center gap-3.5 lg:col-span-2.5 xl:col-span-3">
+                <div class="kpi-icon-badge w-14 h-16 rounded-2xl flex items-center justify-center text-white shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-[#045a78] uppercase tracking-wide">Total Profit</p>
+                    <p id="kpiTotalProfit" class="text-base xl:text-lg font-extrabold text-[#045a78] mt-1 truncate">₹43,49,500.00</p>
+                </div>
+            </div>
+
+            <!-- KPI 4: Average Sales -->
+            <div class="exec-card p-3.5 flex items-center gap-3.5 lg:col-span-2.5 xl:col-span-2">
+                <div class="kpi-icon-badge w-14 h-16 rounded-2xl flex items-center justify-center text-white shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-[#045a78] uppercase tracking-wide">Average Sales</p>
+                    <p id="kpiAvgSales" class="text-base xl:text-lg font-extrabold text-[#045a78] mt-1 truncate">₹2,51,512.07</p>
+                </div>
+            </div>
+
+            <!-- Region Slicer Box (2x2 Grid) -->
+            <div class="bg-white rounded-xl border-2 border-[#02779e] p-2.5 shadow-sm sm:col-span-2 lg:col-span-2 xl:col-span-3 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                    <span class="text-xs font-bold text-slate-800">Region</span>
+                    <button onclick="clearDimensionFilter('Region')" title="Clear Region Filter"
+                        class="text-[#045a78] hover:text-red-600 transition p-0.5 rounded cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="regionSlicerGrid" class="grid grid-cols-2 gap-1.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 3. MAIN LAYOUT: LEFT SLICER SIDEBAR + 2x2 CHART GRID -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT SIDEBAR: Sales Person & Product Slicers -->
+            <aside class="lg:col-span-3 xl:col-span-2 space-y-5">
+
+                <!-- Sales Person Slicer Card -->
+                <div class="bg-white rounded-xl border-2 border-[#02779e] p-3 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5 pb-1 border-b border-slate-100">
+                        <h2 class="text-xs font-extrabold text-slate-800 tracking-wide">Sales Person</h2>
+                        <button onclick="clearDimensionFilter('Sales Person')" title="Clear Sales Person Filter"
+                            class="text-[#045a78] hover:text-red-600 transition p-1 rounded cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="salesPersonSlicerGrid" class="grid grid-cols-2 gap-1.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Product Slicer Card -->
+                <div class="bg-white rounded-xl border-2 border-[#02779e] p-3 shadow-sm">
+                    <div class="flex items-center justify-between mb-2.5 pb-1 border-b border-slate-100">
+                        <h2 class="text-xs font-extrabold text-slate-800 tracking-wide">Product</h2>
+                        <button onclick="clearDimensionFilter('Product')" title="Clear Product Filter"
+                            class="text-[#045a78] hover:text-red-600 transition p-1 rounded cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="productSlicerGrid" class="grid grid-cols-1 gap-1.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Active Filter Status Pill -->
+                <div class="exec-card p-3 text-center">
+                    <p class="text-[11px] font-medium text-slate-500">Showing Records</p>
+                    <p id="recordCountBadge" class="text-sm font-bold text-[#045a78] mt-0.5">58 of 58 transactions</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Click any slicer button to filter. Click active button again to unselect.</p>
+                </div>
+
+            </aside>
+
+            <!-- RIGHT 2x2 CHART GRID -->
+            <section class="lg:col-span-9 xl:col-span-10 grid grid-cols-1 xl:grid-cols-2 gap-5">
+
+                <!-- Top-Left Chart: Unit Sold By Product (Dark Teal Plot Area + Line Chart) -->
+                <div class="exec-card p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-[#045a78] mb-3">Unit Sold By Product</h3>
+                    <div class="relative w-full h-[290px] rounded-xl overflow-hidden bg-[#045a78] p-3">
+                        <canvas id="unitsByProductChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top-Right Chart: Total Sales by Region (Donut Chart) -->
+                <div class="exec-card p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-[#045a78] mb-3">Total Sales by Region</h3>
+                    <div class="relative w-full h-[290px] flex items-center justify-center">
+                        <canvas id="salesByRegionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bottom-Left Chart: Total Sales by Product (Horizontal Bar Chart) -->
+                <div class="exec-card p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-[#045a78] mb-3">Total Sales by Product</h3>
+                    <div class="relative w-full h-[300px]">
+                        <canvas id="salesByProductChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bottom-Right Chart: Total Sales by Sales Person (Vertical Column Chart) -->
+                <div class="exec-card p-5 flex flex-col">
+                    <h3 class="text-base font-bold text-[#045a78] mb-3">Total Sales by Sales Person</h3>
+                    <div class="relative w-full h-[300px]">
+                        <canvas id="salesByPersonChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Register Chart.js DataLabels Plugin
+        Chart.register(ChartDataLabels);
+
+        // =========================================================================
+        // 1. EMBEDDED 58-RECORD SALES DATASET (Exact match to Sales Dashboard.xlsx)
+        // =========================================================================
+        const RAW_SALES_DATA = [
+            {"Date":"2021-02-19","Sales Person":"Andrew","Region":"West","Product":"Tent","Units Sold":84,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":504000,"Profit":168000},
+            {"Date":"2021-09-07","Sales Person":"Grace","Region":"East","Product":"Blender","Units Sold":128,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":448000,"Profit":128000},
+            {"Date":"2021-02-03","Sales Person":"Ella","Region":"South","Product":"Action Figure","Units Sold":136,"Unit Price":1200,"Cost of Goods":800,"Total Sales":163200,"Profit":54400},
+            {"Date":"2020-09-11","Sales Person":"Cameron","Region":"North","Product":"Novel","Units Sold":91,"Unit Price":1000,"Cost of Goods":700,"Total Sales":91000,"Profit":27300},
+            {"Date":"2021-09-23","Sales Person":"Megan","Region":"West","Product":"Sneakers","Units Sold":110,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":440000,"Profit":110000},
+            {"Date":"2020-10-01","Sales Person":"Carolyn","Region":"East","Product":"Action Figure","Units Sold":51,"Unit Price":1200,"Cost of Goods":800,"Total Sales":61200,"Profit":20400},
+            {"Date":"2021-08-05","Sales Person":"Virginia","Region":"North","Product":"Novel","Units Sold":78,"Unit Price":1000,"Cost of Goods":700,"Total Sales":78000,"Profit":23400},
+            {"Date":"2020-11-06","Sales Person":"Connor","Region":"South","Product":"Tent","Units Sold":146,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":876000,"Profit":292000},
+            {"Date":"2021-01-27","Sales Person":"Anna","Region":"West","Product":"Moisturizer","Units Sold":101,"Unit Price":600,"Cost of Goods":400,"Total Sales":60600,"Profit":20200},
+            {"Date":"2021-09-03","Sales Person":"Nicholas","Region":"South","Product":"Tent","Units Sold":52,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":312000,"Profit":104000},
+            {"Date":"2021-09-30","Sales Person":"Nicholas","Region":"East","Product":"Action Figure","Units Sold":55,"Unit Price":1200,"Cost of Goods":800,"Total Sales":66000,"Profit":22000},
+            {"Date":"2020-09-10","Sales Person":"Nicholas","Region":"South","Product":"Novel","Units Sold":137,"Unit Price":1000,"Cost of Goods":700,"Total Sales":137000,"Profit":41100},
+            {"Date":"2021-07-27","Sales Person":"Connor","Region":"South","Product":"Blender","Units Sold":96,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":336000,"Profit":96000},
+            {"Date":"2020-10-09","Sales Person":"Anna","Region":"East","Product":"Sneakers","Units Sold":52,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":208000,"Profit":52000},
+            {"Date":"2021-04-06","Sales Person":"Cameron","Region":"West","Product":"Blender","Units Sold":76,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":266000,"Profit":76000},
+            {"Date":"2021-06-15","Sales Person":"Grace","Region":"North","Product":"Sneakers","Units Sold":145,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":580000,"Profit":145000},
+            {"Date":"2020-09-09","Sales Person":"Andrew","Region":"South","Product":"Moisturizer","Units Sold":83,"Unit Price":600,"Cost of Goods":400,"Total Sales":49800,"Profit":16600},
+            {"Date":"2021-08-13","Sales Person":"Megan","Region":"South","Product":"Novel","Units Sold":91,"Unit Price":1000,"Cost of Goods":700,"Total Sales":91000,"Profit":27300},
+            {"Date":"2020-08-27","Sales Person":"Carolyn","Region":"West","Product":"Smartphone","Units Sold":108,"Unit Price":10000,"Cost of Goods":7000,"Total Sales":1080000,"Profit":324000},
+            {"Date":"2021-04-07","Sales Person":"Ella","Region":"North","Product":"Sneakers","Units Sold":144,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":576000,"Profit":144000},
+            {"Date":"2020-06-08","Sales Person":"Megan","Region":"South","Product":"Moisturizer","Units Sold":92,"Unit Price":600,"Cost of Goods":400,"Total Sales":55200,"Profit":18400},
+            {"Date":"2021-12-21","Sales Person":"Connor","Region":"West","Product":"Tent","Units Sold":71,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":426000,"Profit":142000},
+            {"Date":"2021-08-10","Sales Person":"Andrew","Region":"East","Product":"Moisturizer","Units Sold":103,"Unit Price":600,"Cost of Goods":400,"Total Sales":61800,"Profit":20600},
+            {"Date":"2021-12-02","Sales Person":"Nicholas","Region":"North","Product":"Novel","Units Sold":55,"Unit Price":1000,"Cost of Goods":700,"Total Sales":55000,"Profit":16500},
+            {"Date":"2021-08-30","Sales Person":"Carolyn","Region":"East","Product":"Sneakers","Units Sold":93,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":372000,"Profit":93000},
+            {"Date":"2020-05-20","Sales Person":"Ella","Region":"South","Product":"Moisturizer","Units Sold":143,"Unit Price":600,"Cost of Goods":400,"Total Sales":85800,"Profit":28600},
+            {"Date":"2021-09-13","Sales Person":"Virginia","Region":"West","Product":"Blender","Units Sold":143,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":500500,"Profit":143000},
+            {"Date":"2021-10-27","Sales Person":"Anna","Region":"North","Product":"Moisturizer","Units Sold":99,"Unit Price":600,"Cost of Goods":400,"Total Sales":59400,"Profit":19800},
+            {"Date":"2020-12-22","Sales Person":"Cameron","Region":"West","Product":"Novel","Units Sold":120,"Unit Price":1000,"Cost of Goods":700,"Total Sales":120000,"Profit":36000},
+            {"Date":"2021-07-28","Sales Person":"Grace","Region":"South","Product":"Blender","Units Sold":66,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":231000,"Profit":66000},
+            {"Date":"2020-09-29","Sales Person":"Anna","Region":"North","Product":"Action Figure","Units Sold":88,"Unit Price":1200,"Cost of Goods":800,"Total Sales":105600,"Profit":35200},
+            {"Date":"2020-10-22","Sales Person":"Cameron","Region":"East","Product":"Smartphone","Units Sold":127,"Unit Price":10000,"Cost of Goods":7000,"Total Sales":1270000,"Profit":381000},
+            {"Date":"2020-05-19","Sales Person":"Megan","Region":"West","Product":"Sneakers","Units Sold":67,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":268000,"Profit":67000},
+            {"Date":"2021-12-06","Sales Person":"Grace","Region":"East","Product":"Action Figure","Units Sold":67,"Unit Price":1200,"Cost of Goods":800,"Total Sales":80400,"Profit":26800},
+            {"Date":"2020-08-26","Sales Person":"Nicholas","Region":"South","Product":"Novel","Units Sold":149,"Unit Price":1000,"Cost of Goods":700,"Total Sales":149000,"Profit":44700},
+            {"Date":"2021-07-01","Sales Person":"Megan","Region":"North","Product":"Moisturizer","Units Sold":104,"Unit Price":600,"Cost of Goods":400,"Total Sales":62400,"Profit":20800},
+            {"Date":"2021-07-27","Sales Person":"Connor","Region":"West","Product":"Moisturizer","Units Sold":57,"Unit Price":600,"Cost of Goods":400,"Total Sales":34200,"Profit":11400},
+            {"Date":"2020-10-05","Sales Person":"Ella","Region":"East","Product":"Moisturizer","Units Sold":90,"Unit Price":600,"Cost of Goods":400,"Total Sales":54000,"Profit":18000},
+            {"Date":"2020-09-02","Sales Person":"Carolyn","Region":"South","Product":"Moisturizer","Units Sold":67,"Unit Price":600,"Cost of Goods":400,"Total Sales":40200,"Profit":13400},
+            {"Date":"2021-09-02","Sales Person":"Andrew","Region":"North","Product":"Sneakers","Units Sold":127,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":508000,"Profit":127000},
+            {"Date":"2021-04-13","Sales Person":"Carolyn","Region":"West","Product":"Novel","Units Sold":108,"Unit Price":1000,"Cost of Goods":700,"Total Sales":108000,"Profit":32400},
+            {"Date":"2021-05-06","Sales Person":"Ella","Region":"East","Product":"Blender","Units Sold":66,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":231000,"Profit":66000},
+            {"Date":"2021-01-15","Sales Person":"Andrew","Region":"North","Product":"Tent","Units Sold":78,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":468000,"Profit":156000},
+            {"Date":"2020-08-27","Sales Person":"Connor","Region":"South","Product":"Novel","Units Sold":69,"Unit Price":1000,"Cost of Goods":700,"Total Sales":69000,"Profit":20700},
+            {"Date":"2021-02-05","Sales Person":"Megan","Region":"West","Product":"Action Figure","Units Sold":59,"Unit Price":1200,"Cost of Goods":800,"Total Sales":70800,"Profit":23600},
+            {"Date":"2021-11-17","Sales Person":"Nicholas","Region":"South","Product":"Moisturizer","Units Sold":109,"Unit Price":600,"Cost of Goods":400,"Total Sales":65400,"Profit":21800},
+            {"Date":"2020-12-28","Sales Person":"Anna","Region":"East","Product":"Sneakers","Units Sold":61,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":244000,"Profit":61000},
+            {"Date":"2021-10-27","Sales Person":"Megan","Region":"North","Product":"Moisturizer","Units Sold":130,"Unit Price":600,"Cost of Goods":400,"Total Sales":78000,"Profit":26000},
+            {"Date":"2021-11-02","Sales Person":"Cameron","Region":"South","Product":"Blender","Units Sold":60,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":210000,"Profit":60000},
+            {"Date":"2020-05-07","Sales Person":"Grace","Region":"East","Product":"Tent","Units Sold":73,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":438000,"Profit":146000},
+            {"Date":"2021-01-15","Sales Person":"Andrew","Region":"North","Product":"Tent","Units Sold":78,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":468000,"Profit":156000},
+            {"Date":"2020-08-27","Sales Person":"Connor","Region":"South","Product":"Novel","Units Sold":69,"Unit Price":1000,"Cost of Goods":700,"Total Sales":69000,"Profit":20700},
+            {"Date":"2021-02-05","Sales Person":"Megan","Region":"West","Product":"Action Figure","Units Sold":59,"Unit Price":1200,"Cost of Goods":800,"Total Sales":70800,"Profit":23600},
+            {"Date":"2021-11-17","Sales Person":"Nicholas","Region":"South","Product":"Moisturizer","Units Sold":109,"Unit Price":600,"Cost of Goods":400,"Total Sales":65400,"Profit":21800},
+            {"Date":"2020-12-28","Sales Person":"Anna","Region":"East","Product":"Sneakers","Units Sold":61,"Unit Price":4000,"Cost of Goods":3000,"Total Sales":244000,"Profit":61000},
+            {"Date":"2021-10-27","Sales Person":"Megan","Region":"North","Product":"Moisturizer","Units Sold":130,"Unit Price":600,"Cost of Goods":400,"Total Sales":78000,"Profit":26000},
+            {"Date":"2021-11-02","Sales Person":"Cameron","Region":"South","Product":"Blender","Units Sold":60,"Unit Price":3500,"Cost of Goods":2500,"Total Sales":210000,"Profit":60000},
+            {"Date":"2020-05-07","Sales Person":"Grace","Region":"East","Product":"Tent","Units Sold":73,"Unit Price":6000,"Cost of Goods":4000,"Total Sales":438000,"Profit":146000}
+        ];
+
+        // Fixed Ordering matching the Excel Dashboard Layout
+        const REGIONS = ["East", "North", "South", "West"];
+        const SALES_PERSONS = ["Andrew", "Anna", "Cameron", "Carolyn", "Connor", "Ella", "Grace", "Megan", "Nicholas", "Virginia"];
+        const PRODUCTS_ASC = ["Action Figure", "Blender", "Moisturizer", "Novel", "Smartphone", "Sneakers", "Tent"];
+        const PRODUCTS_DESC = ["Tent", "Sneakers", "Smartphone", "Novel", "Moisturizer", "Blender", "Action Figure"];
+
+        // Filter State (Empty Set = All Selected, just like Excel Slicers)
+        const activeFilters = {
+            "Region": new Set(),
+            "Sales Person": new Set(),
+            "Product": new Set()
+        };
+
+        // Chart Instances
+        let unitsByProductChart, salesByRegionChart, salesByProductChart, salesByPersonChart;
+
+        // =========================================================================
+        // 2. INDIAN RUPEE & NUMBER FORMATTING UTILITIES
+        // =========================================================================
+        function formatINRCurrency(val, decimals = 2) {
+            return '₹' + Number(val || 0).toLocaleString('en-IN', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        function formatRsShort(val) {
+            return 'Rs. ' + Number(val || 0).toLocaleString('en-IN', {
+                maximumFractionDigits: 0
+            });
+        }
+
+        function formatIndianNumber(val) {
+            return Number(val || 0).toLocaleString('en-IN', {
+                maximumFractionDigits: 0
+            });
+        }
+
+        // =========================================================================
+        // 3. SLICER INTERACTION LOGIC (Multi-Select Toggle + Reset)
+        // =========================================================================
+        function toggleFilter(dimension, value) {
+            const set = activeFilters[dimension];
+            if (set.has(value)) {
+                set.delete(value);
+            } else {
+                set.add(value);
+            }
+            updateDashboard();
+        }
+
+        function clearDimensionFilter(dimension) {
+            activeFilters[dimension].clear();
+            updateDashboard();
+        }
+
+        function resetAllFilters() {
+            activeFilters["Region"].clear();
+            activeFilters["Sales Person"].clear();
+            activeFilters["Product"].clear();
+            updateDashboard();
+        }
+
+        function renderSlicerButtons() {
+            // Render Region Slicer
+            const regionContainer = document.getElementById('regionSlicerGrid');
+            regionContainer.innerHTML = REGIONS.map(r => {
+                const isSelected = activeFilters["Region"].size === 0 || activeFilters["Region"].has(r);
+                return `<button onclick="toggleFilter('Region', '${r}')"
+                    class="slicer-btn ${isSelected ? 'active' : 'inactive'} text-left px-2.5 py-1.5 rounded-md border text-xs cursor-pointer truncate">
+                    ${r}
+                </button>`;
+            }).join('');
+
+            // Render Sales Person Slicer
+            const spContainer = document.getElementById('salesPersonSlicerGrid');
+            spContainer.innerHTML = SALES_PERSONS.map(sp => {
+                const isSelected = activeFilters["Sales Person"].size === 0 || activeFilters["Sales Person"].has(sp);
+                return `<button onclick="toggleFilter('Sales Person', '${sp}')"
+                    class="slicer-btn ${isSelected ? 'active' : 'inactive'} text-left px-2.5 py-1.5 rounded-md border text-xs cursor-pointer truncate">
+                    ${sp}
+                </button>`;
+            }).join('');
+
+            // Render Product Slicer
+            const prodContainer = document.getElementById('productSlicerGrid');
+            prodContainer.innerHTML = PRODUCTS_ASC.map(p => {
+                const isSelected = activeFilters["Product"].size === 0 || activeFilters["Product"].has(p);
+                return `<button onclick="toggleFilter('Product', '${p}')"
+                    class="slicer-btn ${isSelected ? 'active' : 'inactive'} text-left px-3 py-1.5 rounded-md border text-xs cursor-pointer truncate">
+                    ${p}
+                </button>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 4. CUSTOM PLUGIN FOR VERTICAL DROP LINES ON LINE CHART
+        // =========================================================================
+        const verticalDropLinesPlugin = {
+            id: 'verticalDropLines',
+            afterDatasetsDraw(chart) {
+                if (chart.canvas.id !== 'unitsByProductChart') return;
+                const { ctx, chartArea: { bottom } } = chart;
+                const meta = chart.getDatasetMeta(0);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.lineWidth = 1;
+                meta.data.forEach((point) => {
+                    ctx.beginPath();
+                    ctx.moveTo(point.x, point.y);
+                    ctx.lineTo(point.x, bottom);
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+        };
+
+        // =========================================================================
+        // 5. INITIALIZE CHARTS
+        // =========================================================================
+        function initCharts() {
+            // 1. Unit Sold By Product (Line Chart inside Deep Teal Box)
+            const ctx1 = document.getElementById('unitsByProductChart').getContext('2d');
+            unitsByProductChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: PRODUCTS_ASC,
+                    datasets: [{
+                        label: 'Units Sold',
+                        data: [],
+                        borderColor: '#ffffff',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#8bc34a',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        tension: 0.05,
+                        fill: false
+                    }]
+                },
+                plugins: [verticalDropLinesPlugin],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 28, right: 20, left: 20, bottom: 4 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` Units Sold: ${formatIndianNumber(ctx.parsed.y)}`
+                            }
+                        },
+                        datalabels: {
+                            align: 'top',
+                            offset: 6,
+                            backgroundColor: '#5aa12c',
+                            borderRadius: 4,
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 10 },
+                            padding: { top: 3, bottom: 3, left: 6, right: 6 },
+                            formatter: val => val > 0 ? val : '0'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { color: 'rgba(255,255,255,0.4)' },
+                            ticks: {
+                                color: '#ffffff',
+                                font: { size: 10, weight: '600' }
+                            }
+                        },
+                        y: {
+                            display: false,
+                            min: 0,
+                            suggestedMax: 1650
+                        }
+                    }
+                }
+            });
+
+            // 2. Total Sales by Region (Donut Chart)
+            const ctx2 = document.getElementById('salesByRegionChart').getContext('2d');
+            salesByRegionChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: REGIONS,
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#4c9a2a', '#7cb342', '#afb42b', '#00897b'],
+                        borderColor: '#ffffff',
+                        borderWidth: 2.5,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '52%',
+                    layout: { padding: { top: 18, bottom: 8, left: 24, right: 24 } },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'rectRounded',
+                                padding: 14,
+                                font: { size: 11, weight: '600' },
+                                color: '#334155'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` ${ctx.label}: ${formatRsShort(ctx.parsed)}`
+                            }
+                        },
+                        datalabels: {
+                            color: '#1e293b',
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            borderColor: '#cbd5e1',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            padding: { top: 2, bottom: 2, left: 5, right: 5 },
+                            font: { weight: '700', size: 10 },
+                            formatter: (val) => val > 0 ? formatRsShort(val) : ''
+                        }
+                    }
+                }
+            });
+
+            // 3. Total Sales by Product (Horizontal Bar Chart)
+            const ctx3 = document.getElementById('salesByProductChart').getContext('2d');
+            salesByProductChart = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: PRODUCTS_DESC,
+                    datasets: [{
+                        label: 'Total Sales',
+                        data: [],
+                        backgroundColor: '#4c9a2a',
+                        hoverBackgroundColor: '#3b7a20',
+                        borderRadius: 3,
+                        barPercentage: 0.58
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { right: 68, left: 4, top: 4, bottom: 4 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` Total Sales: ${formatIndianNumber(ctx.parsed.x)}`
+                            }
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            offset: 6,
+                            color: '#045a78',
+                            font: { weight: '700', size: 10.5 },
+                            formatter: val => formatIndianNumber(val)
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false,
+                            min: 0
+                        },
+                        y: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                color: '#475569',
+                                font: { size: 11, weight: '600' }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 4. Total Sales by Sales Person (Vertical Column Chart)
+            const ctx4 = document.getElementById('salesByPersonChart').getContext('2d');
+            salesByPersonChart = new Chart(ctx4, {
+                type: 'bar',
+                data: {
+                    labels: SALES_PERSONS,
+                    datasets: [{
+                        label: 'Total Sales',
+                        data: [],
+                        backgroundColor: '#4c9a2a',
+                        hoverBackgroundColor: '#3b7a20',
+                        borderRadius: 3,
+                        barPercentage: 0.65
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 24, right: 8, left: 0, bottom: 0 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` Total Sales: ${formatRsShort(ctx.parsed.y)}`
+                            }
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            offset: 3,
+                            color: '#334155',
+                            font: { weight: '700', size: 9.5 },
+                            formatter: val => val > 0 ? formatRsShort(val) : ''
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { color: '#cbd5e1' },
+                            ticks: {
+                                color: '#475569',
+                                font: { size: 10.5, weight: '600' }
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            grid: { color: '#f1f5f9' },
+                            border: { display: false },
+                            ticks: {
+                                color: '#64748b',
+                                font: { size: 10 },
+                                callback: val => val === 0 ? 'Rs. -' : formatRsShort(val)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 6. FILTER DATA & UPDATE ALL KPIs AND CHARTS
+        // =========================================================================
+        function updateDashboard() {
+            renderSlicerButtons();
+
+            // Filter dataset
+            const filtered = RAW_SALES_DATA.filter(row => {
+                const matchRegion = activeFilters["Region"].size === 0 || activeFilters["Region"].has(row["Region"]);
+                const matchPerson = activeFilters["Sales Person"].size === 0 || activeFilters["Sales Person"].has(row["Sales Person"]);
+                const matchProduct = activeFilters["Product"].size === 0 || activeFilters["Product"].has(row["Product"]);
+                return matchRegion && matchPerson && matchProduct;
+            });
+
+            // Update record count badge
+            document.getElementById('recordCountBadge').textContent =
+                `${filtered.length} of ${RAW_SALES_DATA.length} transactions`;
+
+            // Calculate KPIs
+            const totalSales = filtered.reduce((sum, r) => sum + r["Total Sales"], 0);
+            const unitsSold = filtered.reduce((sum, r) => sum + r["Units Sold"], 0);
+            const totalProfit = filtered.reduce((sum, r) => sum + r["Profit"], 0);
+            const avgSales = filtered.length > 0 ? totalSales / filtered.length : 0;
+
+            document.getElementById('kpiTotalSales').textContent = formatINRCurrency(totalSales, 2);
+            document.getElementById('kpiUnitsSold').textContent = formatIndianNumber(unitsSold);
+            document.getElementById('kpiTotalProfit').textContent = formatINRCurrency(totalProfit, 2);
+            document.getElementById('kpiAvgSales').textContent = formatINRCurrency(avgSales, 2);
+
+            // Aggregate Chart 1: Units Sold by Product (Ascending order)
+            const unitsByProdData = PRODUCTS_ASC.map(prod =>
+                filtered.filter(r => r["Product"] === prod).reduce((sum, r) => sum + r["Units Sold"], 0)
+            );
+            const maxUnits = Math.max(...unitsByProdData, 100);
+            unitsByProductChart.options.scales.y.suggestedMax = Math.ceil(maxUnits * 1.18);
+            unitsByProductChart.data.datasets[0].data = unitsByProdData;
+            unitsByProductChart.update();
+
+            // Aggregate Chart 2: Total Sales by Region
+            const salesByRegionData = REGIONS.map(reg =>
+                filtered.filter(r => r["Region"] === reg).reduce((sum, r) => sum + r["Total Sales"], 0)
+            );
+            salesByRegionChart.data.datasets[0].data = salesByRegionData;
+            salesByRegionChart.update();
+
+            // Aggregate Chart 3: Total Sales by Product (Descending order matching Excel)
+            const salesByProdData = PRODUCTS_DESC.map(prod =>
+                filtered.filter(r => r["Product"] === prod).reduce((sum, r) => sum + r["Total Sales"], 0)
+            );
+            const maxProdSales = Math.max(...salesByProdData, 100000);
+            salesByProductChart.options.scales.x.suggestedMax = Math.ceil(maxProdSales * 1.18);
+            salesByProductChart.data.datasets[0].data = salesByProdData;
+            salesByProductChart.update();
+
+            // Aggregate Chart 4: Total Sales by Sales Person
+            const salesByPersonData = SALES_PERSONS.map(sp =>
+                filtered.filter(r => r["Sales Person"] === sp).reduce((sum, r) => sum + r["Total Sales"], 0)
+            );
+            const maxPersonSales = Math.max(...salesByPersonData, 100000);
+            salesByPersonChart.options.scales.y.suggestedMax = Math.ceil(maxPersonSales * 1.15);
+            salesByPersonChart.data.datasets[0].data = salesByPersonData;
+            salesByPersonChart.update();
+        }
+
+        // Boot Dashboard on Window Load
+        window.onload = function () {
+            initCharts();
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>
