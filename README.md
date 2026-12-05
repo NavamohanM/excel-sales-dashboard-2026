@@ -4,7 +4,7 @@ An interactive executive sales dashboard built in **Microsoft Excel** and deploy
 
 🔗 **Live Interactive Dashboard:** [View Live on GitHub Pages](https://navamohanm.github.io/excel-sales-dashboard-2026/)
 
-![Sales Dashboard Preview](dashboard-preview.png)
+![Sales Dashboard Preview](sales_dashboard_preview.png)
 
 ---
 
